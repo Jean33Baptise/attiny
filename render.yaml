@@ -7,4 +7,9 @@ services:
     healthCheckPath: /api/info
     envVars:
       - key: SITE_URL
-        value: https://attiny.onrender.com
+        value: https://jean33baptise.github.io/attiny
+      # La page est sur GitHub Pages ; l'ancienne adresse y redirige.
+      - key: REDIRECT_ROOT
+        value: https://jean33baptise.github.io/attiny/
+      - key: ALLOWED_ORIGINS
+        value: https://jean33baptise.github.io
