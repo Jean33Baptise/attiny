@@ -1,7 +1,14 @@
-# Programmateur ATtiny85 / ATtiny13 en ligne
+# Programmateur ATtiny en ligne (ATtiny85 / ATtiny13)
 
-Programmez un ATtiny85 ou ATtiny13 depuis le navigateur (Chrome / Edge) avec un
-Arduino Uno ou Nano en mode ArduinoISP, sans Arduino IDE.
+**👉 Utiliser le programmateur : https://jean33baptise.github.io/attiny/**
+
+Programmateur ATtiny gratuit : programmez un ATtiny85 ou un ATtiny13 depuis le navigateur
+(Chrome / Edge) avec un Arduino Uno ou Nano en mode ArduinoISP, sans Arduino IDE.
+
+- Guide : [programmer un ATtiny85](https://jean33baptise.github.io/attiny/attiny85/)
+- Guide : [programmer un ATtiny13](https://jean33baptise.github.io/attiny/attiny13/)
+
+Un projet **Micro P Lab**.
 
 ## Fonctionnement
 

@@ -30,14 +30,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Preparer le site
         run: |
-          sed -i "s#%%SITE_URL%%#${SITE_URL}#g" web/index.html
-          cat > web/sitemap.xml <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-            <url><loc>${SITE_URL}/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
-          </urlset>
-          EOF
-          sed -i 's/^          //' web/sitemap.xml
+          find web -name '*.html' -exec sed -i "s#%%SITE_URL%%#${SITE_URL}#g" {} +
+          TODAY=$(date -u +%Y-%m-%d)
+          {
+            echo '<?xml version="1.0" encoding="UTF-8"?>'
+            echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            for p in "" attiny85/ attiny13/; do
+              echo "  <url><loc>${SITE_URL}/${p}</loc><lastmod>${TODAY}</lastmod></url>"
+            done
+            echo '</urlset>'
+          } > web/sitemap.xml
           touch web/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

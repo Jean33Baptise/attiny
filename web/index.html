@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Programmateur ATtiny85 et ATtiny13 en ligne – Arduino as ISP</title>
-<meta name="description" content="Programmez un ATtiny85 ou un ATtiny13 directement depuis votre navigateur, sans Arduino IDE : écrivez le code, branchez un Arduino Uno ou Nano en programmateur (ArduinoISP) et téléversez en un clic. Gratuit.">
-<meta name="keywords" content="attiny, attiny85, attiny13, programmateur attiny, programmer attiny85, arduino as isp, arduinoisp, programmateur en ligne, web serial">
+<title>Programmateur ATtiny en ligne – ATtiny85 et ATtiny13 | Micro P Lab</title>
+<meta name="description" content="Programmateur ATtiny gratuit en ligne : programmez un ATtiny85 ou un ATtiny13 depuis le navigateur, sans Arduino IDE. Écrivez le code, branchez un Arduino Uno ou Nano en programmateur (ArduinoISP) et téléversez en un clic.">
+<meta name="keywords" content="attiny, attiny85, attiny13, attiny 85, attiny 13, programmateur attiny, programmer attiny, programmer attiny85, arduino as isp, arduinoisp, programmateur en ligne, web serial">
 <link rel="canonical" href="%%SITE_URL%%/">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
@@ -36,6 +36,46 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
   "image": "%%SITE_URL%%/img/og-image.png",
   "publisher": { "@type": "Organization", "name": "Micro P Lab", "logo": "%%SITE_URL%%/img/icon-512.png" }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Comment programmer un ATtiny85 ou un ATtiny13 ?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Branchez un Arduino Uno ou Nano en USB, installez ArduinoISP depuis le site avec « Passer en mode programmateur », câblez l'ATtiny sur D10 à D13, puis écrivez votre code et cliquez sur Téléverser. Tout se fait dans le navigateur, sans Arduino IDE."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Quel navigateur faut-il pour programmer un ATtiny en ligne ?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Google Chrome ou Microsoft Edge sur ordinateur. Firefox et Safari ne prennent pas en charge Web Serial, l'accès au port USB depuis une page web."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Faut-il un programmateur USBasp pour un ATtiny ?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Non. Un Arduino Uno ou Nano suffit : le site y installe ArduinoISP, qui le transforme en programmateur ISP."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Quelle est la différence entre l'ATtiny85 et l'ATtiny13 ?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "L'ATtiny85 a 8 Ko de mémoire programme et 512 octets de RAM ; l'ATtiny13 a 1 Ko de mémoire programme et 64 octets de RAM. Les deux ont le même boîtier DIP-8 et le même brochage de programmation."
+   }
+  }
+ ]
 }
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -221,7 +261,9 @@ svg text{font-family:Consolas,monospace}
 
 <!-- Contenu explicatif (aussi lu par Google) -->
 <article class="doc" id="aide">
-  <h2>Programmer un ATtiny85 ou un ATtiny13 en ligne, sans Arduino IDE</h2>
+  <h2>Programmateur ATtiny en ligne : ATtiny85 et ATtiny13 sans Arduino IDE</h2>
+  <p>Les <strong>ATtiny</strong> sont de petits microcontrôleurs AVR à 8 broches, très utilisés pour miniaturiser un projet Arduino. Pour les programmer, il faut un <strong>programmateur ATtiny</strong> : ce site en est un, gratuit, qui fonctionne directement dans le navigateur avec un simple Arduino Uno ou Nano.</p>
+  <p>Guides détaillés : <a href="attiny85/">programmer un ATtiny85</a> · <a href="attiny13/">programmer un ATtiny13</a>.</p>
   <p>Cet outil gratuit permet d'écrire un programme en langage Arduino et de le <strong>téléverser dans un ATtiny85 ou un ATtiny13</strong> directement depuis le navigateur. Il utilise un <strong>Arduino Uno ou Nano comme programmateur ISP</strong> (ArduinoISP). La compilation se fait sur le serveur et le téléversement passe par le port USB grâce à Web Serial. Il n'y a rien à installer.</p>
 
   <h3>1. Préparer l'Arduino en programmateur</h3>
@@ -252,6 +294,9 @@ svg text{font-family:Consolas,monospace}
   </ol>
 
   <h3>Questions fréquentes</h3>
+  <p><strong>Faut-il un programmateur USBasp pour un ATtiny ?</strong> Non. Un Arduino Uno ou Nano suffit : le site y installe ArduinoISP, qui le transforme en programmateur ISP.</p>
+  <p><strong>Quelle est la différence entre l'ATtiny85 et l'ATtiny13 ?</strong> L'ATtiny85 a 8 Ko de mémoire programme et 512 octets de RAM ; l'ATtiny13 a 1 Ko de mémoire programme et 64 octets de RAM. Les deux ont le même boîtier DIP-8 et le même brochage de programmation.</p>
+
   <p><strong>Quel navigateur utiliser ?</strong> Google Chrome ou Microsoft Edge sur ordinateur (Windows, macOS, Linux, ChromeOS). Firefox et Safari ne prennent pas en charge Web Serial.</p>
   <p><strong>Mon Nano ne répond pas.</strong> Les clones de Nano utilisent souvent l'ancien bootloader : choisissez « Nano (ancien bootloader) ». Installez aussi le pilote CH340 si le port n'apparaît pas.</p>
   <p><strong>« Pas de puce détectée » ?</strong> Vérifiez le sens de l'ATtiny, le câblage D10–D13 et l'alimentation.</p>
