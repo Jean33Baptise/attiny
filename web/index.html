@@ -19,9 +19,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Micro P Lab">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="48x48" href="/img/favicon.png">
-<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
 <meta name="theme-color" content="#11151b">
 <script type="application/ld+json">
 {
@@ -84,6 +84,10 @@ select{background:var(--chip);color:var(--text);border:1px solid var(--line);bor
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
 .btn.small{padding:4px 9px;font-size:12px}
+.srv{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.srv i{width:6px;height:6px;border-radius:50%;background:var(--warn);display:inline-block}
+.srv.wait i{animation:pulse 1.2s infinite}
+.srv.ok i{background:var(--ok)}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--chip);border:1px solid var(--line)}
 .badge i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
 .badge.isp i{background:var(--ok)} .badge.normal i{background:var(--warn)} .badge.err i{background:var(--err)}
@@ -138,9 +142,9 @@ svg text{font-family:Consolas,monospace}
 <div class="app">
 <header>
   <h1>
-    <a class="brand" href="/" aria-label="Micro P Lab – accueil">
-      <img class="logo-on-light" src="/img/logo-micro-p-lab-dark.png" alt="Micro P Lab" width="101" height="30">
-      <img class="logo-on-dark" src="/img/logo-micro-p-lab.png" alt="Micro P Lab" width="101" height="30">
+    <a class="brand" href="./" aria-label="Micro P Lab – accueil">
+      <img class="logo-on-light" src="img/logo-micro-p-lab-dark.png" alt="Micro P Lab" width="101" height="30">
+      <img class="logo-on-dark" src="img/logo-micro-p-lab.png" alt="Micro P Lab" width="101" height="30">
     </a>
     <span style="color:var(--text)">Programmateur <span>ATtiny</span></span>
   </h1>
@@ -153,6 +157,7 @@ svg text{font-family:Consolas,monospace}
     <select id="board" aria-label="Carte utilisée comme programmateur"></select>
   </div>
   <span class="badge" id="badge"><i></i><span>Non connecté</span></span>
+  <span class="srv wait" id="srvState" title="Serveur de compilation"><i></i>Compilateur : démarrage…</span>
   <div class="spacer"></div>
   <a class="btn small" href="#aide">Aide</a>
   <button class="btn small" id="themeBtn" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
@@ -255,8 +260,8 @@ svg text{font-family:Consolas,monospace}
 
   <footer>
     <div class="brand">
-      <img class="logo-on-light" src="/img/logo-micro-p-lab-dark.png" alt="Micro P Lab" width="148" height="44" loading="lazy">
-      <img class="logo-on-dark" src="/img/logo-micro-p-lab.png" alt="Micro P Lab" width="148" height="44" loading="lazy">
+      <img class="logo-on-light" src="img/logo-micro-p-lab-dark.png" alt="Micro P Lab" width="148" height="44" loading="lazy">
+      <img class="logo-on-dark" src="img/logo-micro-p-lab.png" alt="Micro P Lab" width="148" height="44" loading="lazy">
     </div>
     Programmateur ATtiny – un outil <strong>Micro P Lab</strong>. Compilation avec ATTinyCore (ATtiny85) et MicroCore (ATtiny13).
   </footer>
@@ -266,7 +271,7 @@ svg text{font-family:Consolas,monospace}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
-<script src="stk500.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="stk500.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

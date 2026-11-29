@@ -7,6 +7,49 @@ const store = {
 };
 const hex2 = n => "0x" + n.toString(16).toUpperCase().padStart(2, "0");
 
+/* ------------------------------------------------------------ serveur de compilation
+ * La page est statique (GitHub Pages) et ne dort jamais. Le compilateur (Render)
+ * peut dormir : on le reveille en arriere-plan des l'ouverture de la page. */
+const API = new URLSearchParams(location.search).get("api") ||
+  (/(^|\.)onrender\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? "" : "https://attiny.onrender.com/");
+let serverPromise = null, serverOk = false;
+function setServerState(ok, text) {
+  const el = $("srvState"); if (!el) return;
+  el.className = "srv " + (ok ? "ok" : "wait"); el.lastChild.textContent = text;
+}
+function wakeServer() {
+  if (serverPromise) return serverPromise;
+  setServerState(false, "Compilateur : démarrage…");
+  serverPromise = (async () => {
+    for (;;) {
+      try {
+        const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 25000);
+        const r = await fetch(API + "api/info", { cache: "no-store", signal: ctl.signal });
+        clearTimeout(tm);
+        if (r.ok && (r.headers.get("content-type") || "").includes("json")) {
+          serverOk = true; setServerState(true, "Compilateur prêt"); return true;
+        }
+      } catch (e) { /* serveur encore endormi : on reessaie */ }
+      await sleep(2500);
+    }
+  })();
+  return serverPromise;
+}
+// Garde le compilateur eveille tant que la page est ouverte et visible
+setInterval(() => {
+  if (document.visibilityState === "visible") fetch(API + "api/info", { cache: "no-store" }).catch(() => {});
+}, 10 * 60 * 1000);
+async function api(path, body) {
+  if (!serverOk) {
+    log("Le compilateur finit de démarrer, quelques secondes…\n", "dim");
+    await wakeServer();
+  }
+  const r = await fetch(API + path, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
 /* ------------------------------------------------------------ exemples */
 const EXAMPLES = {
   blink: { name: "Blink (broche 2 / PB3)", code:
@@ -162,11 +205,7 @@ function targetInfo() { return INFO.targets[$("target").value]; }
 
 async function compileCode() {
   log("Compilation pour " + targetInfo().name + " (" + targetInfo().clocks[$("clock").value].label + ")…\n", "cmd");
-  const r = await fetch("api/compile", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...params(), code: editor.getValue() })
-  });
-  const j = await r.json();
+  const j = await api("api/compile", { ...params(), code: editor.getValue() });
   if (j.error) { log(j.error + "\n", "bad"); return null; }
   const lines = (j.log || "").split("\n").filter(l => l.trim());
   if (!j.ok) {
@@ -318,15 +357,22 @@ async function flashBoard(kind) {
   if (busy || !(await needPort())) return;
   const b = INFO.boards[$("board").value];
   const what = kind === "isp" ? "installer ArduinoISP (mode programmateur)" : "remettre l'Arduino en mode normal";
-  if (!confirm(`${b.name} : ${what} ?\n\n⚠ Retirez d'abord le condensateur 10 µF entre RESET et GND.`)) return;
+  if (!confirm(`${b.name} : ${what} ?\n\n⚠ Retirez d'abord le cavalier JP1 (ou le condensateur 10 µF entre RESET et GND).`)) return;
   setBusy(true, kind === "isp" ? "Installation…" : "Mode normal…"); clearLog(); lastStage = "";
   try {
     log("Préparation du programme " + (kind === "isp" ? "ArduinoISP" : "vide") + " pour " + b.name + "…\n", "cmd");
-    const r = await fetch("api/firmware", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ board: $("board").value, kind }) });
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error || "Compilation du firmware impossible.");
-    const data = parseIntelHex(j.hex);
+    // Firmwares precompiles servis avec la page : aucune attente du serveur
+    let hexText = null;
+    try {
+      const f = await fetch("fw/" + $("board").value + "_" + kind + ".hex");
+      if (f.ok) hexText = await f.text();
+    } catch (e) {}
+    if (!hexText || hexText[0] !== ":") {
+      const j = await api("api/firmware", { board: $("board").value, kind });
+      if (!j.ok) throw new Error(j.error || "Compilation du firmware impossible.");
+      hexText = j.hex;
+    }
+    const data = parseIntelHex(hexText);
     log("Connexion au bootloader (" + b.baud + " bauds)…\n", "cmd");
     await withLink(b.baud, async link => {
       const bl = new BootloaderUploader(link);
@@ -387,9 +433,9 @@ function drawPinout() {
 async function init() {
   initEditor();
   const th = store.get("theme", null); if (th) document.documentElement.dataset.theme = th;
-  try { INFO = await (await fetch("api/info")).json(); }
-  catch (e) { log("Serveur de compilation injoignable.\n", "bad"); return; }
-  if (!INFO.compiler) log("⚠ Compilateur indisponible sur ce serveur.\n", "bad");
+  wakeServer();   // reveil du compilateur en arriere-plan, sans bloquer la page
+  try { INFO = await (await fetch("info.json")).json(); }
+  catch (e) { log("Fichier info.json introuvable.\n", "bad"); return; }
 
   Object.entries(INFO.targets).forEach(([k, v]) => $("target").add(new Option(v.name, k)));
   Object.entries(INFO.boards).forEach(([k, v]) => $("board").add(new Option(v.name, k)));

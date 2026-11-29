@@ -28,6 +28,9 @@ SKETCHES = os.path.join(HERE, "sketches")
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8085"))
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+REDIRECT_ROOT = os.environ.get("REDIRECT_ROOT", "")
+ALLOWED_ORIGINS = {o.strip().rstrip("/") for o in
+                   os.environ.get("ALLOWED_ORIGINS", "https://jean33baptise.github.io").split(",") if o.strip()}
 MAX_CODE = 100_000            # taille max du code envoye (octets)
 COMPILE_TIMEOUT = 180         # secondes
 MAX_PARALLEL = int(os.environ.get("MAX_PARALLEL", "2"))
@@ -204,8 +207,25 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.cors_headers()
         self.end_headers()
         self.wfile.write(data)
+
+    def cors_headers(self):
+        # La page hebergee sur GitHub Pages appelle ce serveur (autre origine)
+        origin = self.headers.get("Origin", "")
+        if origin in ALLOWED_ORIGINS or origin.startswith(("http://localhost:", "http://127.0.0.1:")):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.cors_headers()
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Max-Age", "86400")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def send_json(self, obj, code=200):
         self.send_bytes(json.dumps(obj).encode("utf-8"), "application/json; charset=utf-8", code)
@@ -230,6 +250,13 @@ class Handler(BaseHTTPRequestHandler):
                    '  <url><loc>%s/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>\n'
                    '</urlset>\n') % self.base_url()
             return self.send_bytes(xml.encode(), MIME[".xml"])
+        if path in ("/", "", "/index.html") and REDIRECT_ROOT:
+            # Le site a demenage (GitHub Pages) : redirection permanente pour Google
+            self.send_response(301)
+            self.send_header("Location", REDIRECT_ROOT)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if path in ("/", ""):
             path = "/index.html"
         # Fichiers statiques du dossier web/
@@ -296,6 +323,11 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     print("arduino-cli :", CLI or "INTROUVABLE", flush=True)
+    if "--write-info" in sys.argv:   # web/info.json : la page s'affiche sans attendre le serveur
+        with open(os.path.join(WEB, "info.json"), "w", encoding="utf-8") as fh:
+            json.dump({"targets": public_targets(), "boards": public_boards()}, fh, ensure_ascii=False, indent=1)
+        print("web/info.json ecrit")
+        return
     if "--warm" in sys.argv:   # precompile cores et firmwares (construction Docker)
         for b in BOARDS:
             for k in FIRMWARES:

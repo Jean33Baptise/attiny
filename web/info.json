@@ -1,0 +1,94 @@
+{
+ "targets": {
+  "attiny85": {
+   "name": "ATtiny85",
+   "signature": [
+    30,
+    147,
+    11
+   ],
+   "flash": 8192,
+   "page": 64,
+   "eeprom": 512,
+   "default_clock": "8internal",
+   "clocks": {
+    "8internal": {
+     "label": "8 MHz interne",
+     "fuses": {
+      "lfuse": 226,
+      "hfuse": 215,
+      "efuse": 255
+     }
+    },
+    "1internal": {
+     "label": "1 MHz interne",
+     "fuses": {
+      "lfuse": 98,
+      "hfuse": 215,
+      "efuse": 255
+     }
+    },
+    "16pll": {
+     "label": "16 MHz (PLL interne)",
+     "fuses": {
+      "lfuse": 241,
+      "hfuse": 215,
+      "efuse": 255
+     }
+    }
+   }
+  },
+  "attiny13": {
+   "name": "ATtiny13",
+   "signature": [
+    30,
+    144,
+    7
+   ],
+   "flash": 1024,
+   "page": 32,
+   "eeprom": 64,
+   "default_clock": "9M6",
+   "clocks": {
+    "9M6": {
+     "label": "9.6 MHz interne",
+     "fuses": {
+      "lfuse": 58,
+      "hfuse": 251
+     }
+    },
+    "4M8": {
+     "label": "4.8 MHz interne",
+     "fuses": {
+      "lfuse": 57,
+      "hfuse": 251
+     }
+    },
+    "1M2": {
+     "label": "1.2 MHz interne",
+     "fuses": {
+      "lfuse": 42,
+      "hfuse": 251
+     }
+    }
+   }
+  }
+ },
+ "boards": {
+  "uno": {
+   "name": "Arduino Uno",
+   "baud": 115200,
+   "page": 128
+  },
+  "nano": {
+   "name": "Arduino Nano",
+   "baud": 115200,
+   "page": 128
+  },
+  "nano_old": {
+   "name": "Arduino Nano (ancien bootloader)",
+   "baud": 57600,
+   "page": 128
+  }
+ }
+}
